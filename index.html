@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIGITALGUARD — Центр цифровой безопасности</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Manrope & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgVoid: '#060b16',
+            bgDeep: '#0b1120',
+            bgCard: '#111a2e',
+            accentBlue: '#38bdf8',
+            accentGreen: '#10b981',
+            accentPurple: '#a855f7',
+            accentRose: '#f43f5e',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Manrope', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #060b16;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    /* Тонкая кибер-сетка */
+    .cyber-grid {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 46px 46px;
+    }
+
+    /* Glassmorphism карточки */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(17, 26, 46, 0.78), rgba(11, 17, 32, 0.92));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 12px 35px -10px rgba(56, 189, 248, 0.18);
+    }
+
+    /* Свечения */
+    .glow-blue { box-shadow: 0 0 42px rgba(56, 189, 248, 0.22); }
+    .glow-green { box-shadow: 0 0 38px rgba(16, 185, 129, 0.18); }
+    .glow-purple { box-shadow: 0 0 38px rgba(168, 85, 247, 0.2); }
+
+    /* Бегущая строка (ticker) */
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: flex;
+      width: max-content;
+      animation: marquee 28s linear infinite;
+    }
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
+
+    /* Анимации щита и радара */
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes floatSoft { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.75; }
+      70% { transform: scale(1.1); opacity: 0.12; }
+      100% { transform: scale(0.92); opacity: 0.75; }
+    }
+    @keyframes radarSweep {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .animate-spin-slow { animation: spinSlow 26s linear infinite; }
+    .animate-spin-reverse { animation: spinReverse 20s linear infinite; }
+    .animate-float { animation: floatSoft 5.2s ease-in-out infinite; }
+    .animate-pulse-ring { animation: pulseRing 3.4s ease-in-out infinite; }
+    .radar-beam {
+      background: conic-gradient(from 0deg, rgba(56, 189, 248, 0.32) 0deg, rgba(56, 189, 248, 0) 68deg);
+      animation: radarSweep 4.8s linear infinite;
+    }
+
+    /* Появление элементов при скролле */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 3D Flip карточки для словаря */
+    .flip-card {
+      perspective: 1100px;
+      cursor: pointer;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 215px;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-front, .flip-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1rem;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Кастомный скроллбар */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #060b16; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-accentBlue/30 selection:text-white">
+
+  <!-- Фиксированная шапка (Navbar) + Индикатор прогресса чтения -->
+  <header class="sticky top-0 z-50 backdrop-blur-xl bg-bgVoid/80 border-b border-slate-800/80">
+    <!-- Индикатор прогресса чтения -->
+    <div class="w-full h-[3px] bg-slate-900">
+      <div id="readingProgress" class="h-full bg-gradient-to-r from-accentBlue via-accentPurple to-accentGreen transition-all duration-100" style="width: 0%;"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <!-- Логотип -->
+        <a href="#top" class="flex items-center gap-3 group shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-accentBlue/20 via-accentPurple/15 to-accentGreen/20 border border-accentBlue/40 flex items-center justify-center group-hover:border-accentBlue transition-colors">
+            <svg class="w-5 h-5 text-accentBlue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4" stroke="#10b981"/>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-display font-extrabold text-lg sm:text-xl tracking-wide text-white leading-none">
+              DIGITAL<span class="text-accentBlue">GUARD</span>
+            </span>
+            <span class="text-[10px] font-mono text-accentGreen tracking-widest uppercase mt-0.5">Cyber Safety Hub</span>
+          </div>
+        </a>
+
+        <!-- Десктопная навигация -->
+        <nav class="hidden lg:flex items-center gap-1">
+          <a href="#zones" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-bgCard transition-all">Зоны риска</a>
+          <a href="#threats" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-bgCard transition-all">Угрозы</a>
+          <a href="#ai" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-bgCard transition-all">ИИ и обман</a>
+          <a href="#detector" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-bgCard transition-all">Детектор</a>
+          <a href="#dictionary" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-bgCard transition-all">Словарь</a>
+          <a href="#rules" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-bgCard transition-all">7 правил</a>
+          <a href="#quiz" class="ml-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-accentBlue/15 text-accentBlue border border-accentBlue/40 hover:bg-accentBlue hover:text-bgVoid transition-all">Тест</a>
+        </nav>
+
+        <!-- Кнопка мобильного меню -->
+        <button id="mobileMenuBtn" aria-label="Открыть меню" class="lg:hidden p-2.5 rounded-xl bg-bgCard border border-slate-700/80 text-slate-200 hover:border-accentBlue transition-colors">
+          <svg id="menuIconOpen" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+          <svg id="menuIconClose" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Выпадающее мобильное меню -->
+      <div id="mobileMenu" class="hidden lg:hidden pb-4 border-t border-slate-800/80 mt-2 pt-3">
+        <div class="grid grid-cols-2 gap-2">
+          <a href="#zones" class="mobile-link px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 bg-bgCard/50 hover:bg-bgCard text-center">Зоны риска</a>
+          <a href="#threats" class="mobile-link px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 bg-bgCard/50 hover:bg-bgCard text-center">Угрозы</a>
+          <a href="#ai" class="mobile-link px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 bg-bgCard/50 hover:bg-bgCard text-center">ИИ и обман</a>
+          <a href="#detector" class="mobile-link px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 bg-bgCard/50 hover:bg-bgCard text-center">Детектор</a>
+          <a href="#dictionary" class="mobile-link px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 bg-bgCard/50 hover:bg-bgCard text-center">Словарь</a>
+          <a href="#rules" class="mobile-link px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 bg-bgCard/50 hover:bg-bgCard text-center">7 правил</a>
+          <a href="#quiz" class="mobile-link col-span-2 px-4 py-3 rounded-xl text-sm font-semibold bg-accentBlue/20 text-accentBlue border border-accentBlue/40 text-center">Пройти тест</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="cyber-grid">
+    <!-- 1. HERO-СЕКЦИЯ с интерактивной Canvas-сеткой и кибер-щитом -->
+    <section class="relative overflow-hidden py-16 sm:py-24 lg:py-28">
+      <!-- Живой анимированный фон -->
+      <canvas id="heroCanvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-65"></canvas>
+      <!-- Декоративные неоновые пятна -->
+      <div class="pointer-events-none absolute -top-24 -left-24 w-[28rem] h-[28rem] rounded-full bg-accentBlue/12 blur-3xl"></div>
+      <div class="pointer-events-none absolute bottom-0 right-0 w-[26rem] h-[26rem] rounded-full bg-accentPurple/12 blur-3xl"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <!-- Левая колонка -->
+          <div class="lg:col-span-7 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-bgCard/90 border border-accentBlue/35 text-accentBlue text-xs font-mono font-semibold tracking-wider uppercase mb-6 backdrop-blur-md">
+              <span class="w-2 h-2 rounded-full bg-accentGreen animate-pulse"></span>
+              ИНТЕРАКТИВНЫЙ ГИД ДЛЯ 5–7 КЛАССОВ
+            </div>
+
+            <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl text-white leading-tight tracking-tight mb-6">
+              Твоя безопасность — <br class="hidden sm:inline" />
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-accentBlue via-accentPurple to-accentGreen">
+                в твоих руках
+              </span>
+            </h1>
+
+            <p class="text-base sm:text-lg lg:text-xl text-slate-300 leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8">
+              Научись мгновенно распознавать интернет-мошенников, понимать уловки искусственного интеллекта и защищать свои аккаунты в играх, чатах и соцсетях.
+            </p>
+
+            <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center lg:justify-start gap-3.5">
+              <a href="#threats" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-accentBlue text-bgVoid font-bold text-sm sm:text-base hover:bg-sky-300 transition-all shadow-lg shadow-accentBlue/25 text-center">
+                Изучить угрозы
+              </a>
+              <a href="#detector" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-accentPurple/20 border border-accentPurple/50 text-purple-200 font-semibold text-sm sm:text-base hover:bg-accentPurple hover:text-white transition-all text-center">
+                Симулятор сообщений
+              </a>
+              <a href="#quiz" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-bgCard/90 border border-slate-700 text-white font-semibold text-sm sm:text-base hover:border-accentGreen hover:text-accentGreen transition-all text-center">
+                Пройти тест
+              </a>
+            </div>
+          </div>
+
+          <!-- Правая колонка: Анимированный кибер-щит с радаром -->
+          <div class="lg:col-span-5 flex items-center justify-center">
+            <div class="relative w-72 h-72 sm:w-80 sm:h-80 lg:w-96 lg:h-96 flex items-center justify-center animate-float">
+              <!-- Луч радара -->
+              <div class="absolute inset-6 rounded-full radar-beam opacity-60 pointer-events-none"></div>
+              <!-- Пульсирующее кольцо -->
+              <div class="absolute inset-4 rounded-full border border-accentBlue/25 animate-pulse-ring"></div>
+              <!-- Внешнее вращающееся кольцо -->
+              <svg class="absolute inset-0 w-full h-full animate-spin-slow" viewBox="0 0 200 200" fill="none">
+                <circle cx="100" cy="100" r="94" stroke="rgba(56,189,248,0.32)" stroke-width="1.5" stroke-dasharray="12 8"/>
+                <circle cx="100" cy="6" r="3.5" fill="#38bdf8"/>
+                <circle cx="194" cy="100" r="3.5" fill="#a855f7"/>
+              </svg>
+              <!-- Внутреннее вращающееся кольцо -->
+              <svg class="absolute inset-8 w-[calc(100%-4rem)] h-[calc(100%-4rem)] animate-spin-reverse" viewBox="0 0 200 200" fill="none">
+                <circle cx="100" cy="100" r="88" stroke="rgba(16,185,129,0.32)" stroke-width="1.5" stroke-dasharray="18 14"/>
+                <circle cx="12" cy="100" r="3.5" fill="#10b981"/>
+              </svg>
+
+              <!-- Центральная стеклянная карточка -->
+              <div class="relative w-44 h-44 sm:w-48 sm:h-48 rounded-3xl glass-card border border-accentBlue/45 glow-blue flex flex-col items-center justify-center p-4">
+                <svg class="w-16 h-16 sm:w-20 sm:h-20 text-accentBlue drop-shadow-[0_0_18px_rgba(56,189,248,0.55)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="m9 12 2 2 4-4" stroke="#10b981" stroke-width="2.2"/>
+                </svg>
+                <span class="mt-3 text-[11px] font-mono font-bold tracking-widest uppercase text-accentGreen flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-accentGreen animate-pulse"></span>
+                  Защита активна
+                </span>
+              </div>
+
+              <!-- Плавающие чипы -->
+              <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-bgCard/95 border border-accentBlue/35 text-xs font-mono text-slate-100 absolute top-6 -left-6 shadow-xl">
+                <span class="text-accentBlue">●</span> Антифишинг
+              </div>
+              <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-bgCard/95 border border-accentPurple/35 text-xs font-mono text-slate-100 absolute bottom-8 -right-4 shadow-xl">
+                <span class="text-accentPurple">●</span> Детектор ИИ
+              </div>
+              <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-bgCard/95 border border-accentGreen/35 text-xs font-mono text-slate-100 absolute -bottom-1 left-8 shadow-xl">
+                <span class="text-accentGreen">●</span> 2FA включена
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Бегущая строка статуса безопасности -->
+    <div class="border-y border-slate-800/80 bg-bgDeep/90 py-3 overflow-hidden select-none">
+      <div class="animate-marquee flex items-center gap-8 text-xs sm:text-sm font-mono tracking-wider text-slate-300">
+        <span class="flex items-center gap-2"><span class="text-accentGreen">●</span> ОСТАНОВИСЬ · ПРОВЕРЬ · УБЕДИСЬ</span>
+        <span class="flex items-center gap-2"><span class="text-accentBlue">◆</span> НЕ ПЕРЕДАВАЙ КОДЫ ИЗ СМС</span>
+        <span class="flex items-center gap-2"><span class="text-accentPurple">◆</span> ГОЛОС И ВИДЕО МОГУТ БЫТЬ ПОДДЕЛАНЫ ИИ</span>
+        <span class="flex items-center gap-2"><span class="text-accentRose">▲</span> НЕ ВЕРЬ «БЕСПЛАТНЫМ СКИНАМ» И ПРИЗАМ</span>
+        <span class="flex items-center gap-2"><span class="text-accentGreen">●</span> ВКЛЮЧАЙ ДВУХФАКТОРНУЮ АУТЕНТИФИКАЦИЮ</span>
+        <!-- Повтор для бесконечной прокрутки -->
+        <span class="flex items-center gap-2"><span class="text-accentGreen">●</span> ОСТАНОВИСЬ · ПРОВЕРЬ · УБЕДИСЬ</span>
+        <span class="flex items-center gap-2"><span class="text-accentBlue">◆</span> НЕ ПЕРЕДАВАЙ КОДЫ ИЗ СМС</span>
+        <span class="flex items-center gap-2"><span class="text-accentPurple">◆</span> ГОЛОС И ВИДЕО МОГУТ БЫТЬ ПОДДЕЛАНЫ ИИ</span>
+        <span class="flex items-center gap-2"><span class="text-accentRose">▲</span> НЕ ВЕРЬ «БЕСПЛАТНЫМ СКИНАМ» И ПРИЗАМ</span>
+        <span class="flex items-center gap-2"><span class="text-accentGreen">●</span> ВКЛЮЧАЙ ДВУХФАКТОРНУЮ АУТЕНТИФИКАЦИЮ</span>
+      </div>
+    </div>
+
+    <!-- 2. ЦИФРОВЫЕ ЗОНЫ РИСКА -->
+    <section id="zones" class="py-16 sm:py-24 scroll-mt-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal max-w-3xl mb-12">
+          <div class="text-accentPurple font-mono text-xs sm:text-sm font-semibold tracking-widest uppercase mb-3">
+            ПОВСЕДНЕВНАЯ СРЕДА
+          </div>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-4">
+            Цифровые зоны риска
+          </h2>
+          <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+            Школьники активно пользуются интернетом каждый день. Нажми на любую зону, чтобы увидеть, какие ловушки там чаще всего прячутся.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Зона 1: Общение -->
+          <div class="reveal glass-card rounded-2xl p-6 cursor-pointer group zone-card" onclick="toggleZone(this)">
+            <div class="w-12 h-12 rounded-xl bg-accentBlue/15 border border-accentBlue/35 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">💬</div>
+            <h3 class="font-display font-bold text-lg text-white mb-2">Общение и чаты</h3>
+            <p class="text-slate-400 text-sm mb-3">Социальные сети и мессенджеры</p>
+            <div class="zone-detail hidden pt-3 mt-3 border-t border-slate-700/70 text-xs sm:text-sm text-sky-200 leading-relaxed">
+              <span class="font-semibold text-accentRose block mb-1">⚠ Частые ловушки:</span>
+              Взлом аккаунтов знакомых с просьбой одолжить деньги, голосовые дипфейки и ссылки «Проголосуй за меня».
+            </div>
+            <div class="text-xs font-mono text-accentBlue mt-2 zone-hint">Нажми, чтобы раскрыть →</div>
+          </div>
+
+          <!-- Зона 2: Учёба -->
+          <div class="reveal glass-card rounded-2xl p-6 cursor-pointer group zone-card" onclick="toggleZone(this)">
+            <div class="w-12 h-12 rounded-xl bg-accentGreen/15 border border-accentGreen/35 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">📚</div>
+            <h3 class="font-display font-bold text-lg text-white mb-2">Учёба и поиск</h3>
+            <p class="text-slate-400 text-sm mb-3">Поиск информации и учебные материалы</p>
+            <div class="zone-detail hidden pt-3 mt-3 border-t border-slate-700/70 text-xs sm:text-sm text-emerald-200 leading-relaxed">
+              <span class="font-semibold text-accentRose block mb-1">⚠ Частые ловушки:</span>
+              Поддельные сайты с «бесплатными ГДЗ» или рефератами, которые просят скачать вирусный файл или ввести номер телефона.
+            </div>
+            <div class="text-xs font-mono text-accentGreen mt-2 zone-hint">Нажми, чтобы раскрыть →</div>
+          </div>
+
+          <!-- Зона 3: Игры -->
+          <div class="reveal glass-card rounded-2xl p-6 cursor-pointer group zone-card" onclick="toggleZone(this)">
+            <div class="w-12 h-12 rounded-xl bg-accentPurple/15 border border-accentPurple/35 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">🎮</div>
+            <h3 class="font-display font-bold text-lg text-white mb-2">Онлайн-игры</h3>
+            <p class="text-slate-400 text-sm mb-3">Игровые миры и развлечения</p>
+            <div class="zone-detail hidden pt-3 mt-3 border-t border-slate-700/70 text-xs sm:text-sm text-purple-200 leading-relaxed">
+              <span class="font-semibold text-accentRose block mb-1">⚠ Частые ловушки:</span>
+              Фишинговые сайты с «бесплатными скинами, робуксами или монетами», где требуют пароль от игрового аккаунта.
+            </div>
+            <div class="text-xs font-mono text-accentPurple mt-2 zone-hint">Нажми, чтобы раскрыть →</div>
+          </div>
+
+          <!-- Зона 4: Видео и сайты -->
+          <div class="reveal glass-card rounded-2xl p-6 cursor-pointer group zone-card" onclick="toggleZone(this)">
+            <div class="w-12 h-12 rounded-xl bg-accentRose/15 border border-accentRose/35 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">🎬</div>
+            <h3 class="font-display font-bold text-lg text-white mb-2">Видео и сайты</h3>
+            <p class="text-slate-400 text-sm mb-3">Просмотр роликов и посещение сайтов</p>
+            <div class="zone-detail hidden pt-3 mt-3 border-t border-slate-700/70 text-xs sm:text-sm text-rose-200 leading-relaxed">
+              <span class="font-semibold text-accentRose block mb-1">⚠ Частые ловушки:</span>
+              Всплывающие окна «Вы выиграли смартфон!», дипфейк-ролики в ленте и поддельные ссылки в описании под видео.
+            </div>
+            <div class="text-xs font-mono text-accentRose mt-2 zone-hint">Нажми, чтобы раскрыть →</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. РАЗДЕЛ 01 / ОСНОВНЫЕ УГРОЗЫ (с раскрывающимися «Красными флагами») -->
+    <section id="threats" class="py-16 sm:py-24 border-t border-slate-800/70 bg-slate-900/25 scroll-mt-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal max-w-3xl mb-12">
+          <div class="text-accentBlue font-mono text-xs sm:text-sm font-semibold tracking-widest uppercase mb-3">
+            01 / ОСНОВНЫЕ УГРОЗЫ
+          </div>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-4">
+            Как обманывают в интернете
+          </h2>
+          <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+            Мошенники стараются вызвать доверие, напугать или заставить действовать быстро. Нажми кнопку «Красные флаги», чтобы узнать, как их раскусить.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Карточка 1: Фишинг -->
+          <article class="reveal glass-card rounded-2xl p-6 sm:p-8 flex flex-col">
+            <div class="flex items-center justify-between gap-4 mb-4">
+              <div class="w-12 h-12 rounded-xl bg-accentBlue/15 border border-accentBlue/35 flex items-center justify-center text-2xl text-accentBlue">✉</div>
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-accentBlue/15 text-accentBlue border border-accentBlue/30">Фишинг</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">Поддельные сообщения</h3>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-5">
+              Сообщения от имени банков, доставки или знакомых с просьбой перейти по ссылке, сообщить код или срочно подтвердить данные.
+            </p>
+            <button type="button" onclick="toggleFlags(this)" class="mt-auto w-fit px-4 py-2 rounded-xl text-xs font-mono font-semibold bg-accentRose/10 text-accentRose border border-accentRose/30 hover:bg-accentRose/20 transition-colors">
+              🚩 Показать красные флаги
+            </button>
+            <ul class="flags-list hidden mt-4 pt-4 border-t border-slate-800 space-y-2 text-xs sm:text-sm text-rose-200">
+              <li>• Слова «СРОЧНО», «ЗАБЛОКИРОВАНО», «ПОСЛЕДНИЙ ШАНС»</li>
+              <li>• Странный адрес сайта с лишними буквами или цифрами</li>
+              <li>• Просьба ввести пароль или код подтверждения из СМС</li>
+            </ul>
+          </article>
+
+          <!-- Карточка 2: Дипфейки -->
+          <article class="reveal glass-card rounded-2xl p-6 sm:p-8 flex flex-col">
+            <div class="flex items-center justify-between gap-4 mb-4">
+              <div class="w-12 h-12 rounded-xl bg-accentPurple/15 border border-accentPurple/35 flex items-center justify-center text-2xl text-accentPurple">◉</div>
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-accentPurple/15 text-accentPurple border border-accentPurple/30">Дипфейки</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">Голос и внешность</h3>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-5">
+              Имитация знакомых с помощью ИИ: поддельные голосовые сообщения, фотографии и видео, которые выглядят как настоящие.
+            </p>
+            <button type="button" onclick="toggleFlags(this)" class="mt-auto w-fit px-4 py-2 rounded-xl text-xs font-mono font-semibold bg-accentRose/10 text-accentRose border border-accentRose/30 hover:bg-accentRose/20 transition-colors">
+              🚩 Показать красные флаги
+            </button>
+            <ul class="flags-list hidden mt-4 pt-4 border-t border-slate-800 space-y-2 text-xs sm:text-sm text-rose-200">
+              <li>• Неестественная мимика, редкое моргание, размытые края лица</li>
+              <li>• Роботизированные паузы или странные интонации в голосе</li>
+              <li>• Неожиданная просьба о деньгах без возможности созвониться</li>
+            </ul>
+          </article>
+
+          <!-- Карточка 3: Интернет-покупки -->
+          <article class="reveal glass-card rounded-2xl p-6 sm:p-8 flex flex-col">
+            <div class="flex items-center justify-between gap-4 mb-4">
+              <div class="w-12 h-12 rounded-xl bg-accentBlue/15 border border-accentBlue/35 flex items-center justify-center text-2xl text-accentBlue">▣</div>
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-accentBlue/15 text-accentBlue border border-accentBlue/30">Фейковые магазины</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">Обман при покупках</h3>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-5">
+              Поддельные магазины и объявления обещают супер-выгодную цену, но после оплаты товар не приходит, а продавец исчезает.
+            </p>
+            <button type="button" onclick="toggleFlags(this)" class="mt-auto w-fit px-4 py-2 rounded-xl text-xs font-mono font-semibold bg-accentRose/10 text-accentRose border border-accentRose/30 hover:bg-accentRose/20 transition-colors">
+              🚩 Показать красные флаги
+            </button>
+            <ul class="flags-list hidden mt-4 pt-4 border-t border-slate-800 space-y-2 text-xs sm:text-sm text-rose-200">
+              <li>• Цена в 2–3 раза ниже, чем в обычных проверенных магазинах</li>
+              <li>• Требование 100% предоплаты переводом на личную карту</li>
+              <li>• Нет реальных отзывов, контактов и условий возврата</li>
+            </ul>
+          </article>
+
+          <!-- Карточка 4: Розыгрыши -->
+          <article class="reveal glass-card rounded-2xl p-6 sm:p-8 flex flex-col">
+            <div class="flex items-center justify-between gap-4 mb-4">
+              <div class="w-12 h-12 rounded-xl bg-accentGreen/15 border border-accentGreen/35 flex items-center justify-center text-2xl text-accentGreen">★</div>
+              <span class="px-3 py-1 rounded-full text-xs font-semibold bg-accentGreen/15 text-accentGreen border border-accentGreen/30">Ложные призы</span>
+            </div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">Розыгрыши и заработок</h3>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-5">
+              Ложные конкурсы и обещания лёгкого дохода ради выманивания денег, доступа к аккаунту или личных данных.
+            </p>
+            <button type="button" onclick="toggleFlags(this)" class="mt-auto w-fit px-4 py-2 rounded-xl text-xs font-mono font-semibold bg-accentRose/10 text-accentRose border border-accentRose/30 hover:bg-accentRose/20 transition-colors">
+              🚩 Показать красные флаги
+            </button>
+            <ul class="flags-list hidden mt-4 pt-4 border-t border-slate-800 space-y-2 text-xs sm:text-sm text-rose-200">
+              <li>• Ты «победил» в конкурсе, в котором даже не участвовал</li>
+              <li>• Просят сначала оплатить небольшую «комиссию» или «доставку»</li>
+              <li>• Обещают огромные деньги за пару кликов без усилий</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. РАЗДЕЛ 02 / ИИ И МОШЕННИЧЕСТВО + Интерактив «Реальность vs ИИ» -->
+    <section id="ai" class="py-16 sm:py-24 border-t border-slate-800/70 scroll-mt-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal max-w-3xl mb-12">
+          <div class="text-accentPurple font-mono text-xs sm:text-sm font-semibold tracking-widest uppercase mb-3">
+            02 / НОВЫЕ ТЕХНОЛОГИИ
+          </div>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-4">
+            Искусственный интеллект и мошенничество
+          </h2>
+          <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+            ИИ сам по себе не является мошенничеством. Опасность возникает, когда злоумышленники используют его для убедительного обмана.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+          <!-- Что может ИИ -->
+          <div class="reveal glass-card rounded-2xl p-7 border-accentBlue/30 glow-blue">
+            <div class="flex items-center gap-3 mb-5">
+              <div class="w-11 h-11 rounded-xl bg-accentBlue/15 border border-accentBlue/40 flex items-center justify-center text-xl text-accentBlue">✧</div>
+              <h3 class="font-display font-bold text-2xl text-white">Что может сделать ИИ?</h3>
+            </div>
+            <ul class="space-y-3.5 text-slate-200 text-sm sm:text-base">
+              <li class="flex items-start gap-3"><span class="mt-2 w-2 h-2 rounded-full bg-accentBlue shrink-0"></span><span>Создать грамотный и убедительный текст сообщения без ошибок.</span></li>
+              <li class="flex items-start gap-3"><span class="mt-2 w-2 h-2 rounded-full bg-accentBlue shrink-0"></span><span>Сгенерировать фото или видео, выдаваемое за настоящее.</span></li>
+              <li class="flex items-start gap-3"><span class="mt-2 w-2 h-2 rounded-full bg-accentBlue shrink-0"></span><span>Имитировать голос и интонации реального человека.</span></li>
+            </ul>
+          </div>
+
+          <!-- Как не попасться -->
+          <div class="reveal glass-card rounded-2xl p-7 border-accentGreen/35 glow-green">
+            <div class="flex items-center gap-3 mb-5">
+              <div class="w-11 h-11 rounded-xl bg-accentGreen/15 border border-accentGreen/40 flex items-center justify-center text-xl text-accentGreen">⌕</div>
+              <h3 class="font-display font-bold text-2xl text-white">Как не попасться?</h3>
+            </div>
+            <ul class="space-y-3.5 text-slate-200 text-sm sm:text-base">
+              <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-md bg-accentGreen/20 text-accentGreen flex items-center justify-center text-xs font-bold shrink-0">✓</span><span>Проверяй просьбы о деньгах через другой канал связи.</span></li>
+              <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-md bg-accentGreen/20 text-accentGreen flex items-center justify-center text-xs font-bold shrink-0">✓</span><span>Не доверяй только голосу, фотографии или видео.</span></li>
+              <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-md bg-accentGreen/20 text-accentGreen flex items-center justify-center text-xs font-bold shrink-0">✓</span><span>Ищи подтверждение информации в официальных источниках.</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Интерактивный переключатель «Реальность vs ИИ» -->
+        <div class="reveal glass-card rounded-3xl p-6 sm:p-8 border-accentPurple/35">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-mono text-accentPurple uppercase tracking-widest">ИНТЕРАКТИВНЫЙ РАЗБОР</span>
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-white mt-1">Реальность vs ИИ: на что обращать внимание</h3>
+            </div>
+            <div class="flex items-center gap-2 bg-bgVoid/80 p-1.5 rounded-xl border border-slate-800 w-fit">
+              <button onclick="switchAiTab('voice')" id="tab-voice" class="ai-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-accentPurple text-white transition-all">Голос</button>
+              <button onclick="switchAiTab('text')" id="tab-text" class="ai-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all">Текст</button>
+              <button onclick="switchAiTab('video')" id="tab-video" class="ai-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all">Видео</button>
+            </div>
+          </div>
+
+          <div id="aiTabContent" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. НОВЫЙ ИНТЕРАКТИВНЫЙ МОДУЛЬ: ДЕТЕКТОР УГРОЗ (СИМУЛЯТОР ЧАТА) -->
+    <section id="detector" class="py-16 sm:py-24 border-t border-slate-800/70 bg-slate-900/25 scroll-mt-16">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal text-center max-w-2xl mx-auto mb-10">
+          <div class="text-accentRose font-mono text-xs sm:text-sm font-semibold tracking-widest uppercase mb-3">
+            ПРАКТИЧЕСКИЙ СИМУЛЯТОР
+          </div>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-4">
+            Детектор угроз
+          </h2>
+          <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+            Прочитай входящее сообщение как настоящий киберзащитник и реши: безопасно оно или это попытка обмана.
+          </p>
+        </div>
+
+        <div class="reveal glass-card rounded-3xl p-5 sm:p-8 border-slate-700/80 shadow-2xl">
+          <!-- Шапка симулятора -->
+          <div class="flex items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-800">
+            <div class="flex items-center gap-3">
+              <div id="simAvatar" class="w-10 h-10 rounded-full bg-accentBlue/20 border border-accentBlue/40 flex items-center justify-center text-lg">🏦</div>
+              <div>
+                <div id="simSender" class="font-bold text-white text-sm sm:text-base">Служба безопасности банка</div>
+                <div id="simChannel" class="text-xs font-mono text-slate-400">SMS · Только что</div>
+              </div>
+            </div>
+            <span id="simCounter" class="px-3 py-1 rounded-full bg-bgVoid border border-slate-700 text-xs font-mono text-accentBlue">1 / 4</span>
+          </div>
+
+          <!-- Пузырь сообщения -->
+          <div class="bg-bgVoid/85 border border-slate-800 rounded-2xl rounded-tl-sm p-5 sm:p-6 mb-6">
+            <p id="simMessage" class="text-slate-100 text-sm sm:text-base leading-relaxed"></p>
+          </div>
+
+          <!-- Кнопки выбора -->
+          <div id="simButtons" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+            <button onclick="checkSimAnswer(true)" class="py-3.5 px-5 rounded-xl font-semibold text-sm sm:text-base bg-accentGreen/15 text-accentGreen border border-accentGreen/40 hover:bg-accentGreen hover:text-bgVoid transition-all">
+              ✓ Выглядит безопасно
+            </button>
+            <button onclick="checkSimAnswer(false)" class="py-3.5 px-5 rounded-xl font-semibold text-sm sm:text-base bg-accentRose/15 text-accentRose border border-accentRose/40 hover:bg-accentRose hover:text-white transition-all">
+              ⚠ Опасно / Мошенничество
+            </button>
+          </div>
+
+          <!-- Разбор ситуации -->
+          <div id="simFeedback" class="hidden rounded-2xl p-4 sm:p-5 text-sm sm:text-base leading-relaxed border mb-5"></div>
+
+          <!-- Кнопка следующей ситуации -->
+          <div class="flex justify-end">
+            <button id="simNextBtn" onclick="nextSimCase()" class="hidden px-6 py-3 rounded-xl font-semibold text-sm bg-accentBlue text-bgVoid hover:bg-sky-300 transition-all">
+              Следующая ситуация →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. РАЗДЕЛ 03 / СЛОВАРЬ КИБЕРЗАЩИТНИКА (3D Flip карточки) -->
+    <section id="dictionary" class="py-16 sm:py-24 border-t border-slate-800/70 scroll-mt-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal max-w-3xl mb-12">
+          <div class="text-accentBlue font-mono text-xs sm:text-sm font-semibold tracking-widest uppercase mb-3">
+            03 / СЛОВАРЬ КИБЕРЗАЩИТНИКА
+          </div>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-4">
+            Основные термины
+          </h2>
+          <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+            Нажми на любую карточку, чтобы перевернуть её и прочитать простое объяснение.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Термин 1 -->
+          <div class="reveal flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-inner">
+              <div class="flip-front glass-card p-6 flex flex-col justify-between border-accentBlue/30">
+                <span class="text-xs font-mono text-accentBlue uppercase tracking-widest">Термин 01</span>
+                <h3 class="font-display font-bold text-2xl text-white">Интернет-мошенничество</h3>
+                <span class="text-xs text-slate-400">Нажми, чтобы перевернуть ↻</span>
+              </div>
+              <div class="flip-back glass-card p-6 flex flex-col justify-center bg-gradient-to-br from-[#132240] to-bgVoid border-accentBlue/50">
+                <p class="text-slate-200 text-sm sm:text-base leading-relaxed">Обман пользователей в интернете с целью получить деньги, доступ к аккаунтам или личные данные.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Термин 2 -->
+          <div class="reveal flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-inner">
+              <div class="flip-front glass-card p-6 flex flex-col justify-between border-accentPurple/30">
+                <span class="text-xs font-mono text-accentPurple uppercase tracking-widest">Термин 02</span>
+                <h3 class="font-display font-bold text-2xl text-white">Искусственный интеллект (ИИ)</h3>
+                <span class="text-xs text-slate-400">Нажми, чтобы перевернуть ↻</span>
+              </div>
+              <div class="flip-back glass-card p-6 flex flex-col justify-center bg-gradient-to-br from-[#23183f] to-bgVoid border-accentPurple/50">
+                <p class="text-slate-200 text-sm sm:text-base leading-relaxed">Технологии, позволяющие компьютерам анализировать информацию, распознавать речь и изображения, создавать тексты, фото и видео.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Термин 3 -->
+          <div class="reveal flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-inner">
+              <div class="flip-front glass-card p-6 flex flex-col justify-between border-accentRose/30">
+                <span class="text-xs font-mono text-accentRose uppercase tracking-widest">Термин 03</span>
+                <h3 class="font-display font-bold text-2xl text-white">Фишинг</h3>
+                <span class="text-xs text-slate-400">Нажми, чтобы перевернуть ↻</span>
+              </div>
+              <div class="flip-back glass-card p-6 flex flex-col justify-center bg-gradient-to-br from-[#351526] to-bgVoid border-accentRose/50">
+                <p class="text-slate-200 text-sm sm:text-base leading-relaxed">Попытка выманить пароли, коды или номера карт с помощью поддельных сообщений и фальшивых сайтов.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Термин 4 -->
+          <div class="reveal flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-inner">
+              <div class="flip-front glass-card p-6 flex flex-col justify-between border-accentPurple/30">
+                <span class="text-xs font-mono text-accentPurple uppercase tracking-widest">Термин 04</span>
+                <h3 class="font-display font-bold text-2xl text-white">Дипфейк</h3>
+                <span class="text-xs text-slate-400">Нажми, чтобы перевернуть ↻</span>
+              </div>
+              <div class="flip-back glass-card p-6 flex flex-col justify-center bg-gradient-to-br from-[#23183f] to-bgVoid border-accentPurple/50">
+                <p class="text-slate-200 text-sm sm:text-base leading-relaxed">Искусственно созданное или изменённое изображение, видео или аудио, которое имитирует реального человека.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Термин 5 -->
+          <div class="reveal flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-inner">
+              <div class="flip-front glass-card p-6 flex flex-col justify-between border-accentBlue/30">
+                <span class="text-xs font-mono text-accentBlue uppercase tracking-widest">Термин 05</span>
+                <h3 class="font-display font-bold text-2xl text-white">Персональные данные</h3>
+                <span class="text-xs text-slate-400">Нажми, чтобы перевернуть ↻</span>
+              </div>
+              <div class="flip-back glass-card p-6 flex flex-col justify-center bg-gradient-to-br from-[#132240] to-bgVoid border-accentBlue/50">
+                <p class="text-slate-200 text-sm sm:text-base leading-relaxed">Сведения, по которым можно узнать конкретного человека: имя, адрес, номер телефона, фото документов, школа.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Термин 6 -->
+          <div class="reveal flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-inner">
+              <div class="flip-front glass-card p-6 flex flex-col justify-between border-accentGreen/30">
+                <span class="text-xs font-mono text-accentGreen uppercase tracking-widest">Термин 06</span>
+                <h3 class="font-display font-bold text-2xl text-white">Двухфакторная аутентификация</h3>
+                <span class="text-xs text-slate-400">Нажми, чтобы перевернуть ↻</span>
+              </div>
+              <div class="flip-back glass-card p-6 flex flex-col justify-center bg-gradient-to-br from-[#102b2a] to-bgVoid border-accentGreen/50">
+                <p class="text-slate-200 text-sm sm:text-base leading-relaxed">Дополнительная проверка при входе в аккаунт: кроме пароля нужно ввести ещё и одноразовый код из СМС или приложения.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. РАЗДЕЛ 04 / 7 ПРАВИЛ (Интерактивный чек-лист) -->
+    <section id="rules" class="py-16 sm:py-24 border-t border-slate-800/70 bg-slate-900/25 scroll-mt-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div class="max-w-2xl">
+            <div class="text-accentGreen font-mono text-xs sm:text-sm font-semibold tracking-widest uppercase mb-3">
+              04 / ЧЕК-ЛИСТ БЕЗОПАСНОСТИ
+            </div>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-3">
+              7 правил цифровой безопасности
+            </h2>
+            <p class="text-slate-300 text-base sm:text-lg">
+              Отмечай правила, которые ты уже знаешь и используешь, чтобы заполнить шкалу готовности!
+            </p>
+          </div>
+
+          <!-- Живой счётчик готовности -->
+          <div class="glass-card rounded-2xl px-6 py-4 border-accentGreen/35 min-w-[230px]">
+            <div class="flex items-center justify-between text-xs font-mono mb-2">
+              <span class="text-slate-400">ГОТОВНОСТЬ</span>
+              <span id="checklistCount" class="text-accentGreen font-bold">0 / 7</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-bgVoid overflow-hidden">
+              <div id="checklistBar" class="h-full bg-gradient-to-r from-accentBlue to-accentGreen transition-all duration-500 rounded-full" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="rulesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Генерируются в JS для чистого управления состоянием -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. РАЗДЕЛ 05 / МИНИ-ТЕСТ (7 вопросов + ранг) -->
+    <section id="quiz" class="py-16 sm:py-24 border-t border-slate-800/70 scroll-mt-16">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="reveal text-center max-w-2xl mx-auto mb-10">
+          <div class="text-accentBlue font-mono text-xs sm:text-sm font-semibold tracking-widest uppercase mb-3">
+            05 / ПРОВЕРЬ СЕБЯ
+          </div>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-4">
+            Мини-тест по цифровой безопасности
+          </h2>
+          <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+            Ответь на 7 вопросов и узнай свой ранг киберзащитника.
+          </p>
+        </div>
+
+        <div id="quizCard" class="reveal glass-card rounded-3xl p-6 sm:p-10 border-slate-700/80 shadow-2xl">
+          <!-- Вопрос -->
+          <div id="quizQuestionView">
+            <div class="flex items-center justify-between gap-4 mb-3">
+              <span id="quizProgressLabel" class="text-xs sm:text-sm font-mono font-semibold text-accentBlue">Вопрос 1 из 7</span>
+              <span id="quizScoreBadge" class="text-xs font-mono text-slate-400">Верных: 0</span>
+            </div>
+
+            <div class="w-full h-2 rounded-full bg-bgVoid overflow-hidden mb-8">
+              <div id="quizProgressBar" class="h-full bg-gradient-to-r from-accentBlue via-accentPurple to-accentGreen transition-all duration-500 rounded-full" style="width: 14%;"></div>
+            </div>
+
+            <h3 id="quizQuestionText" class="font-display font-bold text-xl sm:text-2xl text-white leading-snug mb-6"></h3>
+            <div id="quizOptions" class="space-y-3 mb-6"></div>
+            <div id="quizExplanation" class="hidden rounded-2xl p-4 sm:p-5 text-sm sm:text-base leading-relaxed mb-6 border"></div>
+
+            <div class="flex justify-end">
+              <button id="quizNextBtn" disabled class="px-7 py-3.5 rounded-xl font-semibold text-sm sm:text-base bg-accentBlue text-bgVoid hover:bg-sky-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all">
+                Далее
+              </button>
+            </div>
+          </div>
+
+          <!-- Итоги -->
+          <div id="quizResultView" class="hidden text-center py-4">
+            <div id="resultBadge" class="w-24 h-24 rounded-3xl bg-accentGreen/15 border border-accentGreen/40 flex flex-col items-center justify-center mx-auto mb-5">
+              <span id="resultScoreText" class="text-3xl font-display font-extrabold text-accentGreen leading-none">7/7</span>
+            </div>
+            <div id="resultRank" class="inline-block px-4 py-1.5 rounded-full text-xs font-mono font-bold uppercase tracking-widest bg-accentPurple/20 text-purple-200 border border-accentPurple/40 mb-3"></div>
+            <h3 id="resultTitle" class="font-display font-bold text-2xl sm:text-3xl text-white mb-3"></h3>
+            <p id="resultMessage" class="text-slate-300 text-base max-w-xl mx-auto leading-relaxed mb-8"></p>
+            <button id="quizRestartBtn" class="px-8 py-3.5 rounded-xl font-semibold bg-accentBlue text-bgVoid hover:bg-sky-300 transition-all">
+              Пройти заново
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 9. ФУТЕР -->
+  <footer class="border-t border-slate-800/80 bg-bgVoid py-12 sm:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div class="flex items-center justify-center gap-2.5 mb-4">
+        <svg class="w-5 h-5 text-accentBlue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4" stroke="#10b981"/>
+        </svg>
+        <span class="font-display font-extrabold text-base tracking-wide text-white">
+          DIGITAL<span class="text-accentBlue">GUARD</span>
+        </span>
+      </div>
+
+      <p class="text-slate-400 text-sm sm:text-base mb-5">
+        DIGITALGUARD — Центр цифровой безопасности
+      </p>
+
+      <div class="inline-block px-6 py-3 rounded-2xl glass-card border border-slate-800">
+        <p class="font-display font-bold text-base sm:text-xl tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-accentBlue via-accentPurple to-accentGreen">
+          Главное правило: остановись · проверь · убедись
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- СКРИПТЫ -->
+  <script>
+    // ===== 1. CANVAS-АНИМАЦИЯ НЕЙРОННОЙ СЕТИ В HERO =====
+    const canvas = document.getElementById('heroCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < 42; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        r: Math.random() * 1.8 + 1
+      });
+    }
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+          if (dist < 130) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `rgba(56, 189, 248, ${0.14 * (1 - dist / 130)})`;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateCanvas);
+    }
+    animateCanvas();
+
+    // ===== 2. ИНДИКАТОР ПРОГРЕССА ЧТЕНИЯ =====
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      document.getElementById('readingProgress').style.width = `${progress}%`;
+    });
+
+    // ===== 3. МОБИЛЬНОЕ МЕНЮ =====
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const menuIconOpen = document.getElementById('menuIconOpen');
+    const menuIconClose = document.getElementById('menuIconClose');
+
+    function toggleMobileMenu() {
+      const isHidden = mobileMenu.classList.contains('hidden');
+      mobileMenu.classList.toggle('hidden');
+      menuIconOpen.classList.toggle('hidden', isHidden);
+      menuIconClose.classList.toggle('hidden', !isHidden);
+    }
+    mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+    document.querySelectorAll('.mobile-link').forEach(l => l.addEventListener('click', () => {
+      if (!mobileMenu.classList.contains('hidden')) toggleMobileMenu();
+    }));
+
+    // ===== 4. ПЛАВНОЕ ПОЯВЛЕНИЕ ПРИ СКРОЛЛЕ =====
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ===== 5. РАСКРЫТИЕ ЗОН РИСКА И КРАСНЫХ ФЛАГОВ =====
+    function toggleZone(card) {
+      const detail = card.querySelector('.zone-detail');
+      const hint = card.querySelector('.zone-hint');
+      const isHidden = detail.classList.contains('hidden');
+      detail.classList.toggle('hidden');
+      hint.textContent = isHidden ? 'Скрыть ↑' : 'Нажми, чтобы раскрыть →';
+    }
+
+    function toggleFlags(btn) {
+      const list = btn.nextElementSibling;
+      const isHidden = list.classList.contains('hidden');
+      list.classList.toggle('hidden');
+      btn.textContent = isHidden ? '▲ Скрыть красные флаги' : '🚩 Показать красные флаги';
+    }
+
+    // ===== 6. ПЕРЕКЛЮЧАТЕЛЬ «РЕАЛЬНОСТЬ VS ИИ» =====
+    const aiCompareData = {
+      voice: {
+        realTitle: 'Настоящий голос',
+        realPoints: ['Естественное дыхание и паузы', 'Человек легко ответит на личный вопрос из вашей жизни', 'Можно перезвонить по обычному номеру телефона'],
+        fakeTitle: 'Подделка (ИИ)',
+        fakePoints: ['Ровные, слегка «механические» интонации', 'Монотонный шум или резкие обрывы между словами', 'Отправляет только голосовые и отказывается созваниваться']
+      },
+      text: {
+        realTitle: 'Настоящее сообщение',
+        realPoints: ['Привычный стиль общения и знакомые фразы', 'Нет спешки и запугивания блокировками', 'Нет подозрительных ссылок и просьб прислать код'],
+        fakeTitle: 'Подделка (ИИ)',
+        fakePoints: ['Слишком официальный или непривычно идеальный стиль', 'Жёсткое давление: «Срочно переведи! Не звони никому!»', 'Ссылки ведут на незнакомые сайты']
+      },
+      video: {
+        realTitle: 'Настоящее видео',
+        realPoints: ['Чёткая мимика, естественное моргание и движение губ', 'Естественные тени на лице при повороте головы', 'Видео опубликовано на официальном канале'],
+        fakeTitle: 'Подделка (ИИ)',
+        fakePoints: ['Лёгкое размытие по краям лица или подбородка', 'Губы слегка не попадают в звук', 'Резкие обещания подарков или срочные сборы денег']
+      }
+    };
+
+    function switchAiTab(type) {
+      document.querySelectorAll('.ai-tab').forEach(btn => {
+        btn.className = 'ai-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all';
+      });
+      document.getElementById(`tab-${type}`).className = 'ai-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-accentPurple text-white transition-all';
+
+      const d = aiCompareData[type];
+      document.getElementById('aiTabContent').innerHTML = `
+        <div class="rounded-2xl bg-bgVoid/70 border border-accentGreen/35 p-5">
+          <div class="text-xs font-mono font-bold text-accentGreen uppercase mb-3">✓ ${d.realTitle}</div>
+          <ul class="space-y-2 text-sm text-slate-200">${d.realPoints.map(p => `<li>• ${p}</li>`).join('')}</ul>
+        </div>
+        <div class="rounded-2xl bg-bgVoid/70 border border-accentRose/35 p-5">
+          <div class="text-xs font-mono font-bold text-accentRose uppercase mb-3">⚠ ${d.fakeTitle}</div>
+          <ul class="space-y-2 text-sm text-rose-100">${d.fakePoints.map(p => `<li>• ${p}</li>`).join('')}</ul>
+        </div>
+      `;
+    }
+    switchAiTab('voice');
+
+    // ===== 7. СИМУЛЯТОР ЧАТА «ДЕТЕКТОР УГРОЗ» =====
+    const simCases = [
+      {
+        avatar: '🏦',
+        sender: 'Служба безопасности банка',
+        channel: 'SMS · Только что',
+        text: '«Внимание! С вашей карты списано 4 500 ₽. Чтобы отменить операцию, срочно перейдите по ссылке: http://bank-cancel-24.ru и введите код из СМС!»',
+        isSafe: false,
+        explanation: 'Это классический фишинг! Банки никогда не присылают ссылки на странные сайты и не просят вводить коды из СМС.'
+      },
+      {
+        avatar: '🧑‍🎓',
+        sender: 'Одноклассник Артём',
+        channel: 'Мессенджер · Голосовое (расшифровка)',
+        text: '«Привет! Я забыл кошелёк, срочно переведи 700 рублей на карту брата. Не звони мне, я на занятии, напиши только когда переведёшь!»',
+        isSafe: false,
+        explanation: 'Очень похоже на взлом аккаунта или ИИ-подделку голоса. Просьба «не звони» — главный красный флаг. Всегда перезванивай по обычному телефону!'
+      },
+      {
+        avatar: '🎧',
+        sender: 'Супер-Шоп Распродажа',
+        channel: 'Реклама в ленте',
+        text: '«Только сегодня! Игровые наушники за 490 ₽ вместо 6 900 ₽! Оплата только переводом на карту курьера до отправки. Осталось 2 штуки!»',
+        isSafe: false,
+        explanation: 'Нереально низкая цена и требование предоплаты переводом на карту — признаки фальшивого магазина.'
+      },
+      {
+        avatar: '🛡️',
+        sender: 'Официальное приложение игры',
+        channel: 'Системное уведомление',
+        text: '«Мы обновили политику безопасности. Рекомендуем включить двухфакторную аутентификацию в настройках вашего профиля, чтобы защитить аккаунт.»',
+        isSafe: true,
+        explanation: 'Это безопасное уведомление: нет подозрительных ссылок, нет спешки и никто не просит сообщить пароль или код из СМС.'
+      }
+    ];
+
+    let simIdx = 0;
+    function renderSimCase() {
+      const c = simCases[simIdx];
+      document.getElementById('simAvatar').textContent = c.avatar;
+      document.getElementById('simSender').textContent = c.sender;
+      document.getElementById('simChannel').textContent = c.channel;
+      document.getElementById('simMessage').textContent = c.text;
+      document.getElementById('simCounter').textContent = `${simIdx + 1} / ${simCases.length}`;
+      document.getElementById('simFeedback').classList.add('hidden');
+      document.getElementById('simNextBtn').classList.add('hidden');
+      document.querySelectorAll('#simButtons button').forEach(b => b.disabled = false);
+    }
+
+    function checkSimAnswer(userSaidSafe) {
+      const c = simCases[simIdx];
+      const correct = userSaidSafe === c.isSafe;
+      const fb = document.getElementById('simFeedback');
+      document.querySelectorAll('#simButtons button').forEach(b => b.disabled = true);
+
+      fb.textContent = (correct ? '✓ Отлично! Ты прав. ' : '✕ Осторожно! ') + c.explanation;
+      fb.className = `rounded-2xl p-4 sm:p-5 text-sm sm:text-base leading-relaxed border mb-5 ${
+        correct
+          ? 'bg-accentGreen/10 border-accentGreen/40 text-emerald-100'
+          : 'bg-accentRose/10 border-accentRose/40 text-rose-100'
+      }`;
+
+      const nextBtn = document.getElementById('simNextBtn');
+      nextBtn.textContent = simIdx === simCases.length - 1 ? 'Начать заново ↻' : 'Следующая ситуация →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextSimCase() {
+      simIdx = (simIdx + 1) % simCases.length;
+      renderSimCase();
+    }
+    renderSimCase();
+
+    // ===== 8. ИНТЕРАКТИВНЫЙ ЧЕК-ЛИСТ 7 ПРАВИЛ =====
+    const rulesList = [
+      { title: 'Не открывай подозрительные ссылки', text: 'Если сообщение вызывает сомнения, открой официальный сайт самостоятельно.' },
+      { title: 'Не сообщай пароли и коды', text: 'Коды подтверждения и пароли нельзя передавать другим людям.' },
+      { title: 'Проверяй продавца', text: 'Изучи отзывы, контакты, адрес сайта и условия возврата до оплаты.' },
+      { title: 'Перепроверяй необычные просьбы', text: 'Если знакомый просит деньги или данные, свяжись с ним другим способом.' },
+      { title: 'Защищай свои аккаунты', text: 'Используй разные сложные пароли и двухфакторную аутентификацию.' },
+      { title: 'Береги личную информацию', text: 'Не отправляй незнакомцам адрес, документы и другие личные данные.' },
+      { title: 'Не торопись и проси помощи', text: 'Если ситуация кажется подозрительной, остановись и обратись к взрослому, которому доверяешь.' }
+    ];
+
+    const checkedRules = new Set();
+    const rulesGrid = document.getElementById('rulesGrid');
+
+    rulesList.forEach((r, idx) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `reveal text-left glass-card rounded-2xl p-6 transition-all duration-300 ${idx === 6 ? 'sm:col-span-2 lg:col-span-3' : ''}`;
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex items-start gap-4">
+            <div class="rule-num w-9 h-9 rounded-xl bg-accentBlue/15 text-accentBlue font-display font-bold flex items-center justify-center shrink-0">${idx + 1}</div>
+            <div>
+              <h3 class="font-display font-bold text-lg text-white mb-1">${r.title}</h3>
+              <p class="text-slate-300 text-sm leading-relaxed">${r.text}</p>
+            </div>
+          </div>
+          <span class="rule-check w-6 h-6 rounded-lg border border-slate-600 flex items-center justify-center text-xs shrink-0 mt-1 text-transparent">✓</span>
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        if (checkedRules.has(idx)) {
+          checkedRules.delete(idx);
+          card.classList.remove('border-accentGreen', 'bg-accentGreen/5');
+          card.querySelector('.rule-check').className = 'rule-check w-6 h-6 rounded-lg border border-slate-600 flex items-center justify-center text-xs shrink-0 mt-1 text-transparent';
+        } else {
+          checkedRules.add(idx);
+          card.classList.add('border-accentGreen', 'bg-accentGreen/5');
+          card.querySelector('.rule-check').className = 'rule-check w-6 h-6 rounded-lg bg-accentGreen border border-accentGreen flex items-center justify-center text-xs font-bold shrink-0 mt-1 text-bgVoid';
+        }
+        document.getElementById('checklistCount').textContent = `${checkedRules.size} / 7`;
+        document.getElementById('checklistBar').style.width = `${(checkedRules.size / 7) * 100}%`;
+      });
+      rulesGrid.appendChild(card);
+      observer.observe(card);
+    });
+
+    // ===== 9. МИНИ-ТЕСТ ИЗ 7 ВОПРОСОВ =====
+    const quizData = [
+      {
+        question: 'Тебе пришло СМС якобы от банка с требованием срочно перейти по ссылке и подтвердить карту. Что делать?',
+        options: ['Перейти по ссылке как можно быстрее.', 'Не переходить, а открыть официальное приложение банка самостоятельно.', 'Написать ответное СМС и уточнить.'],
+        correct: 1,
+        explanation: 'Мошенники часто запугивают срочностью. Официальные сайты и приложения нужно открывать вручную.'
+      },
+      {
+        question: 'Друг прислал голосовое сообщение с просьбой срочно перевести деньги. Как поступить?',
+        options: ['Сразу перевести, голос же похож.', 'Позвонить другу по обычному телефону или спросить через другой способ связи.', 'Попросить прислать ещё одно голосовое.'],
+        correct: 1,
+        explanation: 'Голос можно подделать с помощью ИИ (дипфейк). Всегда проверяй просьбы о деньгах другим способом.'
+      },
+      {
+        question: 'В онлайн-игре тебе прислали ссылку на «бесплатные редкие скины», но нужно ввести пароль от аккаунта. Твои действия?',
+        options: ['Ввести пароль, пока акция не закончилась.', 'Закрыть ссылку — это фишинг для кражи аккаунта.', 'Создать второй пароль, но ввести его на сайте.'],
+        correct: 1,
+        explanation: 'Официальные игры никогда не раздают дорогие предметы за ввод пароля на сторонних сайтах.'
+      },
+      {
+        question: 'Незнакомый интернет-магазин продаёт телефон в 3 раза дешевле рынка и просит предоплату на личную карту.',
+        options: ['Оплатить сразу — это выгодная сделка.', 'Отказаться: это явные признаки фальшивого магазина.', 'Отправить половину суммы.'],
+        correct: 1,
+        explanation: 'Всегда проверяй отзывы, контакты и условия возврата до оплаты.'
+      },
+      {
+        question: 'Что такое «двухфакторная аутентификация» (2FA)?',
+        options: ['Два разных пароля на одном листе бумаги.', 'Дополнительная проверка личности при входе (например, код из СМС или приложения).', 'Вход в аккаунт без пароля.'],
+        correct: 1,
+        explanation: '2FA защищает аккаунт, даже если мошенник узнал твой пароль.'
+      },
+      {
+        question: 'Тебе написали, что ты выиграл приз в конкурсе, в котором не участвовал, но нужно продиктовать код из СМС.',
+        options: ['Продиктовать код — это просто для доставки.', 'Прекратить общение: коды подтверждения нельзя никому сообщать.', 'Спросить, какой именно приз.'],
+        correct: 1,
+        explanation: 'Коды из СМС — это ключ к твоему аккаунту или деньгам.'
+      },
+      {
+        question: 'Какое главное правило цифровой безопасности стоит помнить всегда?',
+        options: ['Действуй быстро, чтобы не упустить выгоду.', 'Остановись · проверь · убедись.', 'Доверяй всему, что видишь на видео.'],
+        correct: 1,
+        explanation: 'Пауза и независимая проверка спасают от большинства схем мошенничества.'
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+
+    const quizQuestionView = document.getElementById('quizQuestionView');
+    const quizResultView = document.getElementById('quizResultView');
+    const quizProgressLabel = document.getElementById('quizProgressLabel');
+    const quizScoreBadge = document.getElementById('quizScoreBadge');
+    const quizProgressBar = document.getElementById('quizProgressBar');
+    const quizQuestionText = document.getElementById('quizQuestionText');
+    const quizOptions = document.getElementById('quizOptions');
+    const quizExplanation = document.getElementById('quizExplanation');
+    const quizNextBtn = document.getElementById('quizNextBtn');
+
+    function renderQuestion() {
+      answered = false;
+      const item = quizData[currentQuestion];
+      quizProgressLabel.textContent = `Вопрос ${currentQuestion + 1} из ${quizData.length}`;
+      quizScoreBadge.textContent = `Верных: ${score}`;
+      quizProgressBar.style.width = `${((currentQuestion + 1) / quizData.length) * 100}%`;
+      quizQuestionText.textContent = item.question;
+      quizExplanation.classList.add('hidden');
+      quizNextBtn.disabled = true;
+      quizNextBtn.textContent = currentQuestion === quizData.length - 1 ? 'Показать результат' : 'Далее';
+
+      quizOptions.innerHTML = '';
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left p-4 sm:p-5 rounded-2xl bg-bgVoid/80 border border-slate-700/80 text-slate-200 text-sm sm:text-base hover:border-accentBlue hover:bg-slate-800/80 transition-all flex items-start gap-3.5';
+        btn.innerHTML = `<span class="w-6 h-6 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span><span>${opt}</span>`;
+        btn.addEventListener('click', () => handleAnswer(idx));
+        quizOptions.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(selectedIdx) {
+      if (answered) return;
+      answered = true;
+      const item = quizData[currentQuestion];
+      const buttons = quizOptions.querySelectorAll('button');
+      const isCorrect = selectedIdx === item.correct;
+      if (isCorrect) {
+        score++;
+        quizScoreBadge.textContent = `Верных: ${score}`;
+      }
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:border-accentBlue', 'hover:bg-slate-800/80');
+        if (idx === item.correct) btn.classList.add('border-accentGreen', 'bg-accentGreen/15', 'text-white');
+        else if (idx === selectedIdx && !isCorrect) btn.classList.add('border-accentRose', 'bg-accentRose/15', 'text-rose-100');
+        else btn.classList.add('opacity-50');
+      });
+      quizExplanation.textContent = (isCorrect ? '✓ Верно! ' : '✕ Не совсем. ') + item.explanation;
+      quizExplanation.className = `rounded-2xl p-4 sm:p-5 text-sm sm:text-base leading-relaxed mb-6 border ${
+        isCorrect ? 'bg-accentGreen/10 border-accentGreen/40 text-emerald-100' : 'bg-accentRose/10 border-accentRose/40 text-rose-100'
+      }`;
+      quizNextBtn.disabled = false;
+    }
+
+    function showResults() {
+      quizQuestionView.classList.add('hidden');
+      quizResultView.classList.remove('hidden');
+      document.getElementById('resultScoreText').textContent = `${score}/${quizData.length}`;
+      const rank = document.getElementById('resultRank');
+      const title = document.getElementById('resultTitle');
+      const msg = document.getElementById('resultMessage');
+
+      if (score >= 6) {
+        rank.textContent = 'Ранг: Кибер-защитник 🛡️';
+        title.textContent = 'Превосходный результат!';
+        msg.textContent = 'Ты отлично распознаёшь фишинг, дипфейки и ловушки мошенников. Так держать!';
+      } else if (score >= 4) {
+        rank.textContent = 'Ранг: Уверенный пользователь ⚡';
+        title.textContent = 'Хороший результат!';
+        msg.textContent = 'Ты знаешь главные правила безопасности, но стоит ещё раз заглянуть в «Детектор угроз» и «Словарь».';
+      } else {
+        rank.textContent = 'Ранг: Новичок в сети 🌱';
+        title.textContent = 'Есть над чем поработать';
+        msg.textContent = 'Просмотри разделы с угрозами и 7 правилами безопасности, а затем попробуй пройти тест снова!';
+      }
+    }
+
+    quizNextBtn.addEventListener('click', () => {
+      if (currentQuestion < quizData.length - 1) { currentQuestion++; renderQuestion(); }
+      else showResults();
+    });
+    document.getElementById('quizRestartBtn').addEventListener('click', () => {
+      currentQuestion = 0; score = 0;
+      quizResultView.classList.add('hidden');
+      quizQuestionView.classList.remove('hidden');
+      renderQuestion();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
